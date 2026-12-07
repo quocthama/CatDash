@@ -1,0 +1,38 @@
+# --- Secrets: never commit ---
+google-services*.json
+GoogleService-Info.plist
+*.env
+.env*
+*token*
+claude_desktop_config.json
+
+# --- Unity build / tools (too large for GitHub) ---
+Tool/
+*.exe
+*.dll
+*.rar
+*.zip
+*.7z
+*.resS
+*.assets
+*_Data/
+MonoBleedingEdge/
+
+# --- Test videos (use Git LFS only if explicitly requested) ---
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+
+# --- OS junk ---
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+
+# --- Uppercase video extensions (Windows) ---
+*.MP4
+*.MOV
+*.MKV
+*.AVI
