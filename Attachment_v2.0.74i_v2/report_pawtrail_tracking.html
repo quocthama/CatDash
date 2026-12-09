@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paw Trail tracking v2</title>
+<meta name="claude:search" content="Báo cáo QA kiểm thử event tracking tính năng Paw Trail của game Cat Dash, build 2.0.74, lần chạy v2. Trang hiển thị một dải 13 event được tô màu theo kết quả Pass hoặc Fail, bảng kết quả bộ test General, danh sách lỗi kèm bằng chứng, các cảnh báo review tài liệu và việc cần xác nhận. Dạng test report, bug summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical QA report, finding first, calm tables.
+   IDEA: a trail map; the 13 events are stops on the paw trail, each coloured by result.
+   PICTURE: horizontal trail of 13 numbered stops with paw-print nodes, pink = fail.
+   COLOUR and TYPE: Atlas plate. Deep sea ground, sky, white, signal pink. Hanken Grotesk.
+   LAYOUT: three strips on one axis: headline + figures, trail, then the detail sections. */
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--bg:light-dark(#f4f8fb,#071a2e);--card:light-dark(#ffffff,#0d2a47);--ink:light-dark(#0a2540,#e9f4fb);--mute:light-dark(#4b6178,#9db5c9);--line:light-dark(#d5e1ea,#1f4062);--pass:light-dark(#0f7a55,#5fd3a5);--fail:var(--pink);--nr:light-dark(#7a8a99,#7f97ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--sea);color:#fff;padding-bottom:28px}
+header h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance;max-width:24ch}
+header p{color:#cfe6f5;max-width:68ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px;font-size:14px;color:#a9cbe2}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.fg{border-top:1px solid #2f5478;padding-top:10px}
+.fg b{display:block;font-size:clamp(28px,3.6vw,40px);font-weight:600;line-height:1.1;color:#fff}
+.fg b.p{color:var(--pink)}.fg span{font-size:14px;color:#a9cbe2}
+.trail{background:var(--sea);padding:8px max(5vw,16px) 40px}
+.fig{position:relative;min-height:230px;max-width:1240px;margin:0 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{max-width:1240px;margin:6px auto 0;display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#cfe6f5}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 6px;font-weight:600}
+h3{font-size:18px;margin:22px 0 6px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+.scroll a:focus-visible,.scroll a:hover{border-color:var(--sky)}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.st{font-weight:700;white-space:nowrap}.st.Pass{color:var(--pass)}.st.Fail{color:var(--fail)}.st.nr{color:var(--nr)}
+.bug{background:var(--card);border-left:4px solid var(--pink);padding:16px 18px;margin:0 0 14px}
+.bug h3{margin:0 0 6px}.bug p{margin:6px 0}
+.bug code,td code{font-size:14px;background:light-dark(#eaf2f8,#123657);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:light-dark(#0a5fa8,var(--sky))}
+ol.w{padding-left:22px;margin:0}ol.w li{margin:0 0 12px}
+.tag{font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;background:light-dark(#e3eef7,#163a5c);color:var(--mute);margin-right:6px;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Paw Trail tracking v2: 11/13 event đúng, 2 event vẫn bắn sau khi kết thúc season</h1>
+<p>Lần chạy này đã xử lý được case DebugView bị Blocked ở v1. Hai lỗi cũ vẫn còn: <code style="background:#123657;color:#fff">checkpoints_passed</code> bị lệch và result bắn thừa ở run mở khóa. Có thêm một lỗi mới: sau khi hoàn thành đủ 12 mốc, game vẫn tiếp tục bắn <code style="background:#123657;color:#fff">pawtrail_song_start/result</code>.</p>
+<div class="meta"><span>Cat Dash 2.0.74 (v2.0.74i_v2)</span><span>samsung SM-A525F · Android</span><span>Test ngày 09/12/2026</span><span>Unity log qua GMTool3 + Firebase DebugView</span></div>
+<div class="figs">
+<div class="fg"><b>15/18</b><span>Suite General: Pass trên số case đã chạy</span></div>
+<div class="fg"><b class="p">3</b><span>Case Fail (#1.7, #2.2, #3.2)</span></div>
+<div class="fg"><b>11/13</b><span>Event Paw Trail Pass (4B)</span></div>
+<div class="fg"><b>13/13</b><span>Event hiện trên DebugView</span></div>
+</div></div></header>
+<div class="trail"><div class="fig"><svg id="tr" role="img" aria-label="13 event Paw Trail theo thứ tự flow, tô màu theo kết quả"></svg></div>
+<div class="legend"><span><i style="background:#5fd3a5"></i>Pass</span><span><i style="background:#ff5c8a"></i>Fail</span><span>Số trên mỗi chặng là số thứ tự event trong sheet</span></div></div>
+<nav class="scroll" aria-label="Mục"><a href="#bugs">Lỗi</a><a href="#events">Event (4B)</a><a href="#suite">Suite General (4A)</a><a href="#warn">WARNING review</a><a href="#confirm">Cần confirm</a><a href="#scope">Phạm vi</a></nav>
+
+<section class="band" id="bugs"><div class="wrap">
+<h2>Lỗi phát hiện</h2><p class="lead">Mỗi lỗi lặp lại 1/1 trong lần chạy này. Ảnh log đã được upload vào folder Attachment trên Drive.</p>
+<div id="buglist"></div></div></section>
+
+<section class="band" id="events" style="background:var(--card)"><div class="wrap">
+<h2>Sheet tracking, tab Copy of Paw Trail (4B)</h2>
+<p class="lead">Đã ghi STATUS/NOTES theo từng dòng param (H2:I92) vào <a href="https://docs.google.com/spreadsheets/d/1TKI_8_Ldvvc2WdQ-mTihRp_JhtejxbxPX-J0IVdjxvk/edit?gid=1339134498#gid=1339134498">bản Google Sheet của file tracking</a>: 86 dòng Pass, 5 dòng Fail.</p>
+<table class="stack"><thead><tr><th>#</th><th>Event</th><th>Status</th><th>Bằng chứng / ghi chú</th></tr></thead><tbody id="evt"></tbody></table>
+</div></section>
+
+<section class="band" id="suite"><div class="wrap">
+<h2>Suite General, cột STATUS v2.0.74i_v2 (4A)</h2>
+<p class="lead">Pass 15 · Fail 3 · Not run 8 · N/A 4. Đã ghi vào <a href="https://docs.google.com/spreadsheets/d/1hITnZwfX7ag2XnI2MrPXZorH0xtg5Kl1VPpKXZMs-tA/edit?gid=0#gid=0">Event tracking _Testsuite</a>, cột H và I.</p>
+<table class="stack"><thead><tr><th>Case</th><th>v1</th><th>v2</th><th>Ghi chú v2</th></tr></thead><tbody id="suiteT"></tbody></table>
+</div></section>
+
+<section class="band" id="warn" style="background:var(--card)"><div class="wrap">
+<h2>WARNING review tài liệu (Bước 3)</h2>
+<p class="lead">Đây là điểm cần sửa trong sheet hoặc spec, không phải lỗi build. Sắp theo ưu tiên: mâu thuẫn trước.</p>
+<ol class="w" id="wl"></ol></div></section>
+
+<section class="band" id="confirm"><div class="wrap two">
+<div><h2>Cần confirm với PO/Dev</h2><ol class="w" id="cf"></ol></div>
+<div id="scope"><h2>Phạm vi và chưa chạy</h2><ol class="w" id="nr"></ol></div>
+</div></section>
+<footer class="band"><div class="wrap">Nguồn: Unity log (AmaGDK JSON) đọc qua GMTool3, Firebase DebugView project catdash-amanotes-c32024. Spec: cat_dash_feature_logic.md mục 1 (Paw Trail). Tab tracking đã dùng: "Copy of Paw Trail" (gid 1339134498) trong CatDash_GCDAA_EventTracking_v2.0.74a (Google Sheet).</div></footer>
+
+<script>{
+const E=[["pawtrail_unlock","Pass","Bắn 1 lần ở song_end_2 (level 2124): season_id=paw_trail_1, season_index=1."],
+["pawtrail_season_start","Pass","Bắn cùng unlock, loop_enable=True, accumulated_count=1. Chưa test được case loop_enable=false."],
+["pawtrail_season_end","Pass","Hoàn thành 12/12: milestones_reached=12, total_paw=1564 (gồm multiply 75 và paw cộng bằng cheat). Nhánh timeout chưa chạy."],
+["pawtrail_popup_show","Pass","Intro hiện 1 lần/season; lần sau tap EP vào thẳng Milestone UI."],
+["pawtrail_entry_point_click","Pass","current_milestone=1, progress_pct=0. Chỉ kiểm tra được progress 0%."],
+["pawtrail_milestone_view","Pass","Bắn khi mở từ GO ở intro và từ EP. Không có param source (WARNING 5)."],
+["pawtrail_howtoplay_view","Pass","Bắn khi bấm (i)."],
+["pawtrail_song_start","Fail","Đúng ở main level và không bắn trong Practice. Sai: vẫn bắn sau season_end với current_milestone=13 (bug 2)."],
+["pawtrail_song_result","Fail","checkpoints_passed=2 dù có 3 lần paw_earn checkpoint (bug 1). Bắn ở run mở khóa mà không có song_start, và vẫn bắn sau season_end (bug 2). Quit sang Practice không bắn: đúng luật."],
+["pawtrail_day_start","Pass","Ngày 1: target 3, milestone_paw_today 75. Ngày 2 (SkipDays): active_day_index 2, expected_days_left 2, paw_last_active_day 489, milestone_paw_today 150. Giá trị khớp state game; công thức base cần confirm (C1). paw_left lệch 1 do làm tròn."],
+["pawtrail_milestone_reach","Pass","Mỗi mốc 1 event (4 mốc cùng lúc → 4 event). Giá mốc 7 là 113, mốc 11 là 225, mốc 12 là 338; is_over_target/over_target_count đúng."],
+["pawtrail_reward_claim","Pass","Tham số khớp phần thưởng. Bắn ngay khi về Home, trước khi bấm OK (C2). Chest bị tách thành nhiều event cùng milestone_index (W2)."],
+["pawtrail_paw_earn","Pass","checkpoint 21/48/31, first_clear_bonus 50, multiplier_paw 75 (=150×0,5); source=level_2206_&lt;song_start_id&gt;. Paw cộng bằng cheat AddHundred không bắn event (bình thường với cheat). Chưa test level Song Inventory."]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('evt').innerHTML=E.map((e,i)=>`<tr><td>${i+1}</td><td><code>${e[0]}</code></td><td class="st ${e[1]}">${e[1]}</td><td>${e[2]}</td></tr>`).join('');
+const B=[["#2.2 · Event Paw Trail vẫn bắn sau khi kết thúc season (mới ở v2)","Sau <code>pawtrail_season_end</code> (12/12, 15:24:33), lần chơi level 2186 vẫn bắn <code>pawtrail_song_start</code> và <code>pawtrail_song_result</code> với <code>current_milestone=13</code>. Expected: hết season thì ngừng bắn event của tính năng; current_milestone chỉ nằm trong 1–12. Cùng case: run mở khóa (level 2124) bắn <code>pawtrail_song_result</code> (paw_banked 0) dù không có <code>pawtrail_song_start</code>, giống v1.","https://drive.google.com/file/d/1pWf7fKK6NBChnggH25ep4d6OHG3yylb_/view"],
+["#1.7 · checkpoints_passed lệch số lần qua checkpoint","Level 2206 first clear: 3 lần <code>paw_earn</code> method=checkpoint (21+48+31, paw_banked 100) nhưng <code>pawtrail_song_result.checkpoints_passed=2</code>, expected 3. Có thể game tính cả lần chốt paw ở cuối màn như checkpoint. Phụ: <code>day_start</code> ngày 2 ghi required 169 / left 62, trong khi state là 106,5/168,75 (một bên làm tròn lên, một bên làm tròn xuống).","https://drive.google.com/file/d/1f776R33UXLQYWaRw9zLe-WI6Fc0XshoT/view"],
+["#3.2 · Số thực gửi với dấu phẩy (event chung)","<code>song_all_playtime</code> gửi \"61,72379\", \"68,93436\", \"188,0298\" ở song_end / song_result / song_booster_use; <code>currency_earn.source</code> = \"multiplier_x1,5\". Lỗi nằm ở event chung, không thuộc Paw Trail; vẫn còn từ v1.","https://drive.google.com/file/d/1lU5QeKA1tgTpczy_t1147-7IgmYLmgZF/view"]];
+document.getElementById('buglist').innerHTML=B.map(b=>`<div class="bug"><h3>${b[0]}</h3><p>${b[1]}</p><p><a href="${b[2]}">Ảnh log trên Drive</a></p></div>`).join('');
+const S=[["#1.1","Blocked","Pass","Bật debug mode bằng adb setprop; DebugView có 13/13 event."],["#1.2","Pass","Pass","13/13 event, kể cả season_end."],["#1.3","Pass","Pass",""],["#1.4","Pass","Pass","Tối đa 11 param (day_start)."],["#1.5","Pass","Pass",""],["#1.6","Pass","Pass","WARNING thời điểm reward_claim (C2)."],["#1.7","Fail","Fail","checkpoints_passed 2 vs 3."],["#1.8","Pass","Pass",""],["#2.1","Pass","Pass","Mỗi mốc 1 event."],["#2.2","Fail","Fail","Thêm lỗi bắn sau season_end."],["#2.3","Pass","Pass","Win, quit→Practice, Practice. Out of heart và ads chưa chạy lại."],["#3.1","Pass","Pass",""],["#3.2","Fail","Fail","Dấu phẩy thập phân."],["#3.3","Pass","Pass","WARNING reward_id/skin_id."],["#3.4","Pass","Pass",""],["#3.5","Pass","Pass","Không thấy chest/revive."],["#4.1","Pass","Pass",""],["#4.2","Not run","Not run","Không có user property."],["#4.3","Not run","Not run","Chưa kill app."],["#4.4","N/A","N/A",""],["#5.1","N/A","N/A","Skip theo rule."],["#5.2","Not run","Not run",""],["#5.3","Pass","Pass",""],["#5.4","Not run","Not run",""],["#5.5","Not run","Not run",""],["#5.6","Not run","Not run","Chỉ Android."],["#5.7","N/A","N/A",""],["#6.1","Not run","Not run","Multiply free, không có ads."],["#6.2","N/A","N/A",""],["#6.3","Not run","Not run",""]];
+const cls=s=>s==='Pass'||s==='Fail'?s:'nr';
+document.getElementById('suiteT').innerHTML=S.map(r=>`<tr><td>${r[0]}</td><td class="st ${cls(r[1])}">${r[1]}</td><td class="st ${cls(r[2])}">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+const W=[["Mâu thuẫn","song_result · Note","Note ghi \"Multiply result and first clear bonus are tracked in currency_earn, not here\", nhưng paw_earn có method first_clear_bonus/multiplier_paw và note \"Paw is tracked here instead of currency_earn\". Đề xuất: sửa note của song_result thành \"tracked in pawtrail_paw_earn\"."],
+["Mâu thuẫn","reward_claim · reward_type / skin_id","Sheet có reward_type=chest và skin_id \"milestone 12\", nhưng build tách chest thành từng item (mốc 6 và mốc 12, mỗi mốc 3–4 event cùng milestone_index) và mốc 6 có skin. Đề xuất: ghi rõ chest được tách theo item (hoặc thêm param reward_group), bỏ chest khỏi enum nếu không dùng."],
+["Mâu thuẫn","day_start · Note","Tab Paw Trail đặt note \"1st day = default base milestone 4\" ở milestone_paw_today; tab Copy of Paw Trail đặt note \"75 …\" ở target_milestones_today (giá trị thật là 3). Hai tab trùng nhau nhưng khác note; cần chốt tab gốc."],
+["Thiếu param","song_start / song_result / paw_earn","Thiếu level_type (main/bonus/SI), is_first_clear hoặc play_count (replay chỉ nhận 30%), end_reason (complete/out_of_heart). Với multiplier_paw thiếu multiplier (x1.5/x2/x3) và nguồn (free/ad)."],
+["Thiếu param","season_end / reward_claim / milestone_view","season_end thiếu end_reason (completed/timeout). reward_amount chưa ghi đơn vị (energy gửi 15/30 với reward_id=Time, nhiều khả năng là phút). milestone_view thiếu source (intro GO hay entry point)."],
+["Thiếu event","Popup intro, cảnh báo mất paw","Không có event cho action trên popup intro (GO / X) và cho popup cảnh báo mất paw khi OOH/Quit (show + confirm/cancel)."],
+["Luật trigger","paw_earn / song_result · revive","Không có param phân biệt revive ở main checkpoint và mini checkpoint (luật đã chốt yêu cầu phân biệt được)."],
+["Luật trigger","Toàn bộ pawtrail_*","Sheet chưa ghi rằng sau season_end các event pawtrail_* ngừng bắn. Đề xuất ghi vào Trigger Logic của song_start/song_result/paw_earn: \"only while season active, not after season_end\"."],
+["Lệch spec","season_start · loop_enable, reward_claim · is_skin_fallback_coin","Spec Paw Trail không nói về season lặp (loop) và quy định user đã có skin thì random skin khác, không phải đổi sang coin. Cần đối chiếu Confluence bản mới."],
+["Lệch spec","Reward theo mốc","Build: mốc 2 = 100 coin, mốc 6 = chest, mốc 9 = 1000 coin, mốc 12 = skin + 4000 coin + booster. Spec: mốc 6 = 150 coin, mốc 8 = chest, mốc 10 = 300 coin. Có thể là config Balancy mới, cần cập nhật spec."],
+["Lỗi nhỏ","Cột A, cột Trigger Logic","\"User atttributes\" sai chính tả (3 chữ t). reward_claim: milestone_index, reward_type, reward_amount chưa có mô tả."]];
+document.getElementById('wl').innerHTML=W.map(w=>`<li><span class="tag">${w[0]}</span><b>${w[1]}.</b> ${w[2]}</li>`).join('');
+const C=[["C1 · Công thức base ngày 2","paw_last_active_day=489 thì theo spec base = clamp(0,75×489/3, 75, 150) ≈ 122, nhưng game dùng 150 (state: \"Day: quota 3, base 150\"). Có vẻ game không áp decay 0,75, hoặc config decay khác 0,75. Event phản ánh đúng game nên tracking ghi Pass; logic cần Dev xác nhận."],
+["C2 · Thời điểm reward_claim","Bắn ngay khi về Home lúc phát thưởng, trước khi user bấm OK ở popup nhận quà. Sheet ghi \"when the user claims\". Cần chốt: giữ trigger lúc phát thưởng thì sửa mô tả; hoặc dời event sang lúc user bấm OK."],
+["C3 · reward_id rỗng với coin","reward_claim mốc coin gửi reward_id rỗng. Cần PO chốt giá trị (ví dụ \"coin\")."],
+["C4 · Làm tròn giá mốc","Giá mốc lưu dạng số thực (112,5; 168,75), event gửi int. required làm tròn lên, paw_left làm tròn xuống. Cần chốt một cách làm tròn chung."]];
+document.getElementById('cf').innerHTML=C.map(c=>`<li><b>${c[0]}.</b> ${c[1]}</li>`).join('');
+const N=["Flow đã chạy: unlock ở song_end_2 → intro → Milestone UI → How to play → entry point → level 2206 (win, first clear, multiply free x1.5) → về Home nhận 4 mốc → level 2186 quit sang Practice → AddHundred ×3 (mốc 5–7, vượt target) → SkipDays 1 (day_start ngày 2) → AddHundred ×10 (mốc 8–12, season_end) → level 2186 sau khi hết season.","Chưa chạy: out of heart và revive (main vs mini CP), replay 30%, level Song Inventory, multiply qua ads, kill app, season_end do timeout, loop sang season 2, iOS.","Paw cộng bằng cheat AddHundred không qua paw_earn; total_paw của season_end có 1000 paw từ cheat.","GMTool không bấm được Milestone UI ngay sau khi đóng How to play; tap tay trên máy hoạt động bình thường. Đây là giới hạn của tool, không phải bug game."];
+document.getElementById('nr').innerHTML=N.map(n=>`<li>${n}</li>`).join('');
+const s=document.getElementById('tr');
+const draw=()=>{const W2=s.clientWidth,H=s.clientHeight,n=E.length,pad=Math.max(28,W2*0.04),y=H*0.48,small=W2<560;
+let p='',d='';const xs=E.map((_,i)=>pad+i*(W2-2*pad)/(n-1));
+d=`M${xs[0]} ${y}`;xs.forEach((x,i)=>{if(i)d+=` Q ${(xs[i-1]+x)/2} ${y+(i%2?-28:28)} ${x} ${y}`});
+p+=`<path d="${d}" fill="none" stroke="#2f5478" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8fd3ff" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+xs.forEach((x,i)=>{const f=E[i][1]==='Fail',c=f?'#ff5c8a':'#5fd3a5',r=small?9:13;
+p+=`<g><ellipse cx="${x}" cy="${y+r+5}" rx="${r}" ry="3" fill="#000" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.3}" fill="#fff" opacity=".35"/>
+<text x="${x}" y="${y+4}" text-anchor="middle" font-size="${small?10:12}" font-weight="700" fill="#0a2540">${i+1}</text>`;
+if(!small){const up=i%2===0,ty=up?y-34:y+44;p+=`<text x="${x}" y="${ty}" text-anchor="middle" font-size="12" fill="${f?'#ff9db8':'#cfe6f5'}" transform="rotate(${up?-28:28} ${x} ${ty})">${esc(E[i][0].replace('pawtrail_',''))}</text>`}
+p+='</g>'});
+s.innerHTML=p};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}</script>
+</body></html>

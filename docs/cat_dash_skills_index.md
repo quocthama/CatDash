@@ -30,7 +30,7 @@ Các yêu cầu lặp lại trong project CAT DASH_KAPU đã được đóng gó
    - Đạt nhiều milestone trong một lần chơi: mỗi milestone một event riêng.
    - Bỏ qua: qua 00:00 / ngày active, DDA đổi levelid, offline queue.
 4. Kết quả review: WARNING gồm nhóm · tab/dòng · event/param · vấn đề · đề xuất sửa. Hỏi ghi "QA Review" vào tab gốc hay tab riêng; không sửa nội dung gốc khi chưa được đồng ý.
-5. **Test suite General:** chạy các case được yêu cầu → điền cột `Status` (Pass / Fail / Blocked / Not run; không bằng chứng thì không Pass) → ghi đầy đủ case Fail (và lý do Blocked) ở cột `Notes`. Chỉ ghi 2 cột này. Case Fail: attachment đặt tên `<Bug_ID>_<build>` (vd `#1.7_v2.0.74i.txt`), upload lên folder Drive Attachment, dán link vào `Notes`.
+5. **Test suite General:** chạy các case được yêu cầu → điền cột `Status` (Pass / Fail / Blocked / Not run; không bằng chứng thì không Pass) → ghi đầy đủ case Fail (và lý do Blocked) ở cột `Notes`. Chỉ ghi 2 cột này. Case Fail: đủ 2 attachment, (a) ảnh chụp Firebase DebugView thấy rõ event/param sai `<Bug_ID>_<build>.png` (chụp ngay sau khi reproduce vì DebugView chỉ giữ 30 phút) và (b) đoạn log `<Bug_ID>_<build>_logcat.txt` (dòng sai đánh dấu `>>`, đã xóa device ID / user ID). Upload lên folder Drive Attachment, dán 2 link (`DebugView:` / `Logcat:`) ở đầu ô `Notes`. Sheet tracking (4B) dùng cùng quy tắc, tên `<tab>_<event>_<build>`.
 6. **Report:** tóm tắt phạm vi, số case theo status, danh sách Fail, Blocked/Not run, WARNING chính, rủi ro / việc cần confirm → xuất dạng artifact (private, gửi link).
 
 ## Quy ước chung
@@ -43,5 +43,7 @@ Các yêu cầu lặp lại trong project CAT DASH_KAPU đã được đóng gó
 - Skill `cat-dash-tracking-test` (đổi tên từ `cat-dash-tracking-review` 09/12/2026, thêm bước test suite + report): cần cập nhật bản skill trên claude.ai theo `skills/cat-dash-tracking-test/SKILL.md`.
 - GMTool3: chạy được qua HTTP trực tiếp khi token MCP trong config bị revoke (09/12/2026). Firebase DebugView chưa nhận event: cần `adb shell setprop debug.firebase.analytics.app com.musicgame.catdashgame` trên máy cắm điện thoại.
 - Chạy thử `cat-dash-tracking-test` với Paw Trail 09/12/2026: Pass 14 · Fail 3 (#1.7, #2.2, #3.2) · Blocked 1 (#1.1 DebugView) · Not run 8 · N/A 4.
+- Chạy lại v2.0.74i_v2 (09/12/2026): suite General Pass 15 · Fail 3 (#1.7, #2.2, #3.2) · Not run 8 · N/A 4; tab Copy of Paw Trail 86 Pass · 5 Fail. Report trong `Attachment_v2.0.74i_v2/`. Attachment hiện là ảnh render log, chưa có ảnh DebugView + `logcat.txt` theo quy tắc mới.
+- Skill `cat-dash-tracking-test` (09/12/2026): attachment case Fail đổi sang ảnh Firebase DebugView + `logcat.txt`; cần cập nhật bản trên claude.ai.
 - Sheet Paw Trail: chờ chọn ghi "QA Review" vào tab gốc hay tab riêng.
 - Skill `cat-dash-build-test`: đã đề xuất bản cập nhật workflow QC (07/12/2026); chạy thử lần đầu với Paw Trail build 74a khi có GMTool3.
