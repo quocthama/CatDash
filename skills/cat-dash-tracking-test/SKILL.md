@@ -17,7 +17,10 @@ description: "Review và test event tracking của một tính năng Cat Dash (G
 ## Quy trình
 
 ### Bước 1: Đọc sheet tracking
-Dùng Google Sheets connector: `get_spreadsheet` để lấy danh sách tab, rồi `get_values` cho tab của feature và các tab liên quan (Monetize_Ad cho placement/location của RW ad, tab user attributes).
+Tab cần đọc lấy từ link sheet tracking user đính kèm khi yêu cầu run skill:
+- Link có `gid=<số>` → dùng `get_spreadsheet` để map `gid` sang tên tab, chỉ đọc tab đó (`get_values`).
+- User nêu thêm tên tab (ví dụ "đọc thêm Monetize_Ad") → đọc thêm các tab đó.
+- Link không có `gid` và user không nêu tab → `get_spreadsheet` liệt kê tab rồi hỏi user một lần cần đọc tab nào. Không tự chọn tab.
 
 ### Bước 2: Lập danh sách event
 Tên, trigger logic, param, note.
@@ -47,8 +50,8 @@ Hỏi user: ghi cột "QA Review" ngay trong tab gốc hay tạo tab riêng. **K
    - Chỉ ghi vào cột STATUS và `NOTES`, không sửa các cột khác của suite.
 3. **Note đầy đủ case Fail ở cột `NOTES`:** event/param sai hoặc thiếu, giá trị expected vs actual, điều kiện reproduce, tần suất (x/y), bằng chứng (log, ảnh), link attachment (mục 4). Case `Blocked` cũng ghi lý do vào `NOTES`.
 4. **Attachment cho case Fail:** mỗi case Fail phải có ít nhất 1 attachment.
-   - Chụp bằng chứng: ảnh Firebase DebugView (event/param sai), ảnh màn hình thiết bị, đoạn log local (`.txt`) hoặc video ngắn. Ảnh/video trên thiết bị do user chụp thì nhờ user gửi file.
-   - Đặt tên theo Bug ID ở cột C: `<Bug_ID>_<build>.<ext>`, ví dụ `#1.3_v2.0.74i.png`. Nhiều file cho cùng case thì thêm số thứ tự: `#1.3_v2.0.74i_1.png`, `#1.3_v2.0.74i_2.txt`.
+   - Attachment là **hình ảnh** (`.png` / `.jpg`), không dùng file `.txt`: ảnh Firebase DebugView (event/param sai), ảnh màn hình thiết bị, ảnh chụp đoạn log local (logcat / Xcode console / Unity log) có phần event/param sai. Ảnh trên thiết bị do user chụp thì nhờ user gửi file.
+   - Đặt tên theo Bug ID ở cột C: `<Bug_ID>_<build>.<ext>`, ví dụ `#1.3_v2.0.74i.png`. Nhiều ảnh cho cùng case thì thêm số thứ tự: `#1.3_v2.0.74i_1.png`, `#1.3_v2.0.74i_2.png`.
    - Upload vào folder Drive **Attachment**: https://drive.google.com/drive/folders/1Kvhv77WpT1lQHLArzbQTW8-XPDmR6aoP (folderId `1Kvhv77WpT1lQHLArzbQTW8-XPDmR6aoP`), bằng Drive connector `create_file` với `parentId` = folderId, `disableConversionToGoogleType: true`, nội dung file truyền qua file reference (không tự gõ base64).
    - Dán link file Drive vào cột `NOTES` của case đó.
    - Không đưa token, key hay dữ liệu cá nhân của user thật vào attachment (che trước khi upload nếu có).
