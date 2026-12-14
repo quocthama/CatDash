@@ -1,6 +1,6 @@
 # Cat Dash (GCDAA) – Tổng hợp logic tính năng
 
-> Nguồn: 10 trang Confluence space GS (đọc ngày 26/11/2026). Tài liệu tham chiếu nhanh cho QA. Khi spec gốc cập nhật, cần đọc lại trang gốc.
+> Nguồn: 11 trang Confluence space GS (10 trang đọc ngày 26/11/2026; IAP Christmas Pack đọc ngày 11/12/2026, bản v5). Tài liệu tham chiếu nhanh cho QA. Khi spec gốc cập nhật, cần đọc lại trang gốc.
 > Các mục "⚠️ Lệch giữa các doc" ở cuối dùng để hỏi lại PO/Dev.
 
 ---
@@ -230,6 +230,56 @@ Owner: Minh Huynh Tran Bao, Truc PDT · Dev: Minh Ho Ngoc · QA: Quoc Tang Hai �
 
 ---
 
+## 11. IAP Christmas Pack (v2.0.75 – IN REVIEW)
+Owner: Truc Phan Dinh Thanh · Artist: phuc.ph · Dev: Hai Nguyen Dang · QC: Quoc Tang Hai · [Link](https://amanotesjsc.atlassian.net/wiki/spaces/GS/pages/5777883153/E3+GCDAA+IAP+Christmas+Pack) (đọc bản v5, 11/12/2026; mockup ảnh không đọc được qua API)
+
+**Mục tiêu:** bán gói skin mèo seasonal + mở world W6 Winterland cho user chưa mua gói Winter cũ. Lead: CVR popup → purchase. Key: UV IAP D7. Guardrail: Revenue No Ads, Pay Rate D7.
+
+**Thay đổi so với setup cũ (Winter = W, No Ads = NA):**
+| Hạng mục | Trước | Sau |
+|---|---|---|
+| Thời điểm W xuất hiện | Sau khi Ads Bundle expired | Không phụ thuộc Ads Bundle, ưu tiên trước NA |
+| NA | Có expire | **Không còn expire** |
+| W (trước khi NA expired) | Skin + W6 | Skin + W6 + Unlimited Hearts |
+| W (sau khi NA expired) | Xuất hiện, gộp benefit | Không còn (W xuất hiện xuyên suốt) |
+| Thứ tự gói | NA > W | **W > NA > …** |
+
+**Config (Firebase, tên key dev chốt):** `enable = true`, `title = "CHRISTMAS PACK"`, `description = "TAP TO CLOSE"`, `close_delay = 1`, `duration = [TBD]` (0 = gói tồn tại vĩnh viễn), `trigger_song_end = [TBD]`. Phải A/B test được và rollback về gói Winter cũ + thứ tự cũ.
+- Cấu hình được: thứ tự popup + ID cho từng slot, 3 skin + world mở khóa, text 2 banner, tag giảm giá %, duration toàn gói.
+- **Balancy:** như cũ Name | Price | Reward | Icon; thêm Skin IDs (3) | World ID | Discount tag | Title 1 | Title 2 | Level name. Icon gói ở Home: [TBD] (thiếu asset).
+
+**Entry point:**
+- **Home – popup tự động:** user về Home sau song_end_[TBD]; ưu tiên trước No Ads; tự bật, không cần tap.
+- **Map W6:** tap node bất kỳ của W6 → mở popup gói.
+- **Skin Shop:** tap 1 trong 3 mèo IAP (Jolly Tree Cat, Ice Queen Cat, Santa Clause Cat) → mở popup gói.
+- **Icon ở Home:** xuất hiện sau khi user tap to close popup.
+
+**Popup (US2):** phát nhạc W6; hiện cả 2 banner cùng lúc; 3 mèo anim ngồi (anim chạy chỉ khi mèo đã có trail); W6 nhấp nhô theo interval sau 2s; CTA nhấp nhô liên tục.
+- Banner 1 – Skin: Title 1 "CHRISTMAS PACK", Duration [TBD] (đếm theo user: bắt đầu lúc nào cũng có duration như nhau), tên 3 mèo, tag -50%.
+- Banner 2 – World: Title 2 "UNLOCK WORLD", map "Winterland", Level name [TBD], tag Bonus Content.
+- CTA: giá lấy từ Balancy.
+- Behavior: **khóa tắt trong 1s đầu** mỗi lần hiện (`close_delay`); chỉ tap đúng CTA mới thanh toán; tap vùng khác không phản hồi; tap to close → gói thu thành icon ở Home.
+- Đề xuất: lùi Piggy Bank, chỉ hiện lại khi gói kết thúc.
+
+**Không mua – hiện lại (US3, theo hệ thống Feature Flow):**
+- D0: hết 1 lượt giới thiệu các gói IAP thì Christmas Pack hiện lại; số lần tối đa trong D0 [TBD].
+- D1+: thay vị trí của No Ads; NA và các gói khác bị đẩy ra sau (W > NA > …).
+- Popup + icon Home hiển thị đến khi hết giờ rồi tự mất. Sau khi hết giờ, 3 mèo trong shop và node W6 theo config giá có sẵn.
+
+**Mua thành công (US3.1):** đang ở Home → camera dịch qua W6 + anim unlock; icon Home biến mất; 3 skin vào Skin Shop. Đề xuất toast cho từng skin (giống IAP Bundle Skin).
+
+**Hết giờ (US3.2):** 3 mèo tự về bán bằng coin (setup IAP bundle skin cũ); icon biến mất; **Piggy Bank lúc này mới xuất hiện lần đầu**.
+
+**Edge (đều TBD):**
+1. Mua khi không ở Home (từ node W6 / Skin Shop) → anim unlock W6 ở lần về Home kế; đang ở map W6 thì diễn tại chỗ.
+2. User đã mua gói Winter cũ (mèo băng) → vẫn show pack 3 mèo nhưng **ẩn tab W6**.
+4. Thanh toán fail / pending → giữ popup, không unlock; restore → trả 3 skin + W6. (doc không có mục 3)
+5. Trùng popup khác ở Home (Rolling Offer, Daily…) → Christmas Pack đứng trước No Ads.
+
+**Open question:** chiếm slot NA từ D1 có thể giảm revenue NA → đề xuất guardrail Revenue NA + giữ 1 nhóm A/B thứ tự cũ (NA > …).
+
+---
+
 ## ⚠️ Lệch giữa các doc (cần confirm khi test)
 1. **Dash Duel trigger:** doc DD = song_end_3; Popup system C5 = `song_end ≥ 5`.
 2. **Spam popup Nova Rush:** config `songStartPerSpam = 4` nhưng US1 ghi "mỗi 3 song_start". Dash Duel ghi ~4.
@@ -241,3 +291,10 @@ Owner: Minh Huynh Tran Bao, Truc PDT · Dev: Minh Ho Ngoc · QA: Quoc Tang Hai �
 8. **Visual Progression:** doc VP = sau khi có star đầu tiên; popup system = `song_end ≥ 1`.
 9. **Rolling Offer:** doc DD dời về song_end_4 / star_earned = 11; popup system = `song_start ≥ 3`.
 10. **Nova Rush ≥ 3 level chưa hoàn thành** mới hiện (Edge 4) và Paw Trail lấy paw từ cả SI: cần check tương tác với SI và DDA (level đổi levelid có còn tính là "bài mới" không).
+11. **Christmas Pack vs Piggy Bank:** popup system unlock Piggy Bank ở `star_earned ≥ 9`; Christmas Pack đề xuất lùi Piggy Bank tới khi gói hết giờ. Nếu `duration = 0` (vĩnh viễn) thì Piggy Bank không bao giờ xuất hiện? Mua gói rồi thì Piggy Bank có hiện không (doc chỉ nói lúc hết giờ)?
+12. **Christmas Pack trigger:** `trigger_song_end` [TBD] (song_end) trong khi nhóm IAP trong popup system dùng `song_start ≥ 3`. Chưa rõ Christmas Pack là 1 trigger mới trong bảng 19 trigger hay thay slot No Ads; "ưu tiên trước No Ads" cần `order` cụ thể trong category iap.
+13. **Thứ tự Christmas Pack vs popup triggered:** Edge 5 chỉ nói đứng trước No Ads; với Rolling Offer, Daily reward (triggered) thì thứ tự theo popup system (triggered trước iap, có aging) hay pack được ưu tiên? Có nằm trong `protectMode` không (dễ bị cắt khi vượt `maxPopupsPerHome = 4`)?
+14. **Duration hiển thị:** banner hiện countdown theo user, nhưng config cho phép `duration = 0` (vĩnh viễn) → UI khi duration = 0 hiện gì?
+15. **Unlimited Hearts:** bảng Context ghi gói W mới gồm Skin + W6 + Unlimited Hearts, nhưng US2/US3.1 chỉ nói 3 skin + W6 → mua xong có nhận Unlimited Hearts không, thời hạn bao lâu?
+16. **No Ads không còn expire** – thay đổi ảnh hưởng gói NA hiện tại (user đang có NA còn hạn?) chưa được mô tả.
+17. **Edge user đã mua Winter cũ:** ẩn tab W6 nhưng giá/tag -50% có đổi không; Christmas Pack có tag Bonus Content cho W6 nhưng target user là "chưa mua gói Winter cũ" → user cũ có thuộc target A/B không.
