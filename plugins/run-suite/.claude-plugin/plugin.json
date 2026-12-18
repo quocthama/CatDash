@@ -1,0 +1,5 @@
+{
+  "name": "run-suite",
+  "version": "1.0.0",
+  "description": "Run Suite: chạy test suite tính năng Cat Dash (Google Sheet) qua GMTool3. Hỏi link suite và chế độ Run full / Verify Fail, điền Status / Handle / Notes theo version kèm bằng chứng."
+}
