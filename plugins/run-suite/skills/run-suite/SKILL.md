@@ -27,7 +27,7 @@ Dùng connector Google Sheets (đọc skill `google-workspace` trước lần gh
 ## Bước 2: Chuẩn bị bộ cột cho version đang test
 
 Quy ước: mỗi version một bộ 3 cột `Status vX.Y.Z (build)` · `Handle vX.Y.Z (build)` · `Notes`.
-- **Build mới (chưa có bộ cột):** chèn 3 cột ngay sau bộ mới nhất (`insertDimension`, `inheritFromBefore: true`), copy format và dropdown từ bộ cũ (`copyPaste` với `PASTE_FORMAT` và `PASTE_DATA_VALIDATION`), đặt tiêu đề mới. Dropdown Status: `Pass / Fail / Not run`; Handle: `AI Test / QC Test`. Kiểm conditional format (tô màu Pass/Fail/Not run, dòng tiêu đề US) đã phủ cột mới; chưa thì thêm range vào rule.
+- **Build mới (chưa có bộ cột):** chèn 3 cột ngay sau bộ mới nhất (`insertDimension`, `inheritFromBefore: true`), copy format và dropdown từ bộ cũ (`copyPaste` với `PASTE_FORMAT` và `PASTE_DATA_VALIDATION`), đặt tiêu đề mới. Dropdown Status: `Pass / Fail / Not run / N/A` (bộ cũ thiếu N/A thì thêm vào rule của cột mới); Handle: `AI Test / QC Test`. Kiểm conditional format (tô màu Pass/Fail/Not run/N/A, dòng tiêu đề US) đã phủ cột mới; chưa thì thêm range vào rule.
 - **Cùng build đã có bộ cột:** hỏi user ghi tiếp vào bộ đó hay tạo bộ mới. Không ghi đè kết quả đã có khi chưa được đồng ý.
 - Không bao giờ sửa hay xóa cột của version cũ.
 - Sau khi chèn cột, đọc lại tab `Summary` và các công thức để chắc không có `#REF!`.
@@ -68,7 +68,8 @@ Ma trận phủ bắt buộc (Run full: phủ hết; Verify Fail: phủ các ô 
 ## Bước 6: Điền sheet
 
 Ghi vào bộ cột của version đang test:
-- **Status:** `Pass` / `Fail` / `Not run` (hoặc Blocked ghi Not run + lý do "Blocked: …" nếu dropdown không có Blocked). Chỉ ở dòng có expected.
+- **Status:** `Pass` / `Fail` / `Not run` / `N/A` (hoặc Blocked ghi Not run + lý do "Blocked: …" nếu dropdown không có Blocked). `N/A` chỉ dùng khi case không áp dụng cho build/spec đang test, ghi lý do trong Notes; không dùng N/A thay cho "chưa chạy được". Chỉ ở dòng có expected.
+- **Ô gộp:** Status / Notes của một case thường gộp nhiều dòng; giá trị ghi vào dòng phụ bị bỏ. Đọc `sheets.merges` trước, ghi một kết quả gộp cho cả case ở dòng đầu.
 - **Handle:** `AI Test` cho mọi dòng mình chạy. Dòng QC đã tự điền thì giữ nguyên và ghi `QC Test`.
 - **Notes:** thực tế quan sát (ngắn, có số liệu), cheat đã dùng, tần suất x/y với Fail, lý do với Not run.
 - **Verify Fail:** chỉ điền các case đã chạy lại; ghi Notes "Verify fail từ <version cũ>: đã fix" hoặc "vẫn lỗi" kèm bằng chứng mới. Các case không chạy lại để trống, không chép kết quả cũ.
@@ -82,7 +83,7 @@ Trả `IsIAPAlwaysSuccess = false`; xóa danh sách đã mua giả lập và c�
 ## Bước 8: Báo cáo
 
 Tóm tắt cho user:
-- Build, thiết bị, chế độ (Run full / Verify Fail), số case theo Pass / Fail / Not run / Blocked.
+- Build, thiết bị, chế độ (Run full / Verify Fail), số case theo Pass / Fail / Not run / N/A / Blocked.
 - Verify Fail: bảng case → đã fix / vẫn lỗi / không chạy được.
 - **Bất thường ngoài suite** (lượt khám phá) và các ô ma trận suite chưa có case.
 - Điểm cần confirm PO, rủi ro còn lại, cheat đã dùng, trạng thái máy sau khôi phục.

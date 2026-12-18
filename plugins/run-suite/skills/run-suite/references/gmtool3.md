@@ -3,6 +3,8 @@
 ## Tránh kẹt phiên
 - Bảng GM có thể chặn chạm: đọc `GameKit.GMTool3.GMTool.IsInputBlocked`; trước mỗi chuỗi chạm gọi `gm_invoke GameKit.GMTool3.GMTool Close`. Ưu tiên `gm_tap_element` theo path hơn chạm toạ độ.
 - Không chạy `RestartGameAndClearData` rồi chơi tiếp trong cùng process: lỗi NullReference booster (`GP_UIIngame_BoosterPopup.RearrangeBoosterItems`) làm kẹt loading. Xóa data xong phải nhờ user kill và mở lại app.
+- Chạm toạ độ ở góc trên phải (vd (0.96, 0.08)) mở bảng GM và chặn mọi chạm sau đó. Nút X góc trên phải luôn chạm bằng `gm_tap_element` theo path.
+- `RestartGameAndClearData` + `SkipFTUE` (18/12): save kẹt FTUE, Play vào level 9999 trống và kẹt loading, không có lượt Home (homeIndex = 0). Không dùng cặp này để lấy save sạch; muốn save sạch thì nhờ user cài lại app và đi tutorial thật.
 - `FinishLevel` có thể để lại lớp `GP_UIBoosterTutorial` chặn chạm; lượt popup Home đó không còn tự nhiên. Muốn đếm popup thì đi một lượt Home thật khác.
 - Không ghi cùng một field quá 5 lần trong 30 giây (loop guard, vd cuộn danh sách bằng `horizontalNormalizedPosition`). Bị chặn thì dừng, không chạm toạ độ mù: lần trước chạm mù đã mở khóa skin và tiêu coin của save test.
 - Kết quả `gm_execute get` không phải JSON, không dùng `expect` trên nó.
