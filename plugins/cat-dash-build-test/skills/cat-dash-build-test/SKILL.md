@@ -78,6 +78,11 @@ Bảng: ID · Case · Priority · Mong đợi · Thực tế (bằng chứng) ·
 Thêm mục **"Bất thường ngoài suite"** liệt kê những gì lượt khám phá tìm ra.
 Khi điền sheet: Fail kèm attachment (ảnh/video lên thư mục Drive user chỉ định); Not run ghi lý do.
 
+**Cột kết quả theo version (quy ước của QA):**
+- Mỗi version chạy một bộ 3 cột: `Status vX.Y.Z (build)` · `Handle vX.Y.Z (build)` · `Notes`. Ví dụ `Status v2.0.77 (202612171)`.
+- `Handle` là dropdown `AI Test` (Claude chạy) / `QC Test` (QC tự test tay). Case mình chạy ghi `AI Test`; case QC đã điền sẵn thì giữ nguyên và ghi `QC Test`. Chỉ điền ở dòng có Status.
+- Khi được nhờ chạy lại cho version mới: **clone thêm 3 cột mới** (chèn ngay sau bộ cột của version trước, copy format, dropdown và tô màu), đặt tiêu đề theo version và build mới. Không ghi đè cột của version cũ. Hỏi số build nếu user chưa đưa.
+
 ## Bước 6: Bug report
 - Title: `[Feature] <hành vi sai> khi <điều kiện>`
 - Build · Device · OS · Môi trường config
