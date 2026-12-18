@@ -1,0 +1,12 @@
+﻿Cat Dash 2.0.74 - samsung SM-A525F - Paw Trail tracking test 2026-12-09
+Source: GMTool3 gm_logs (Unity log, tag [Analytics] / AmaGDK)
+Case #1.7 - pawtrail_song_result.checkpoints_passed khong khop so lan pawtrail_paw_earn method=checkpoint trong cung run (level 2206, song_start_id 265ba9de47f542689655d167d8019dca)
+Expected: checkpoints_passed = so main checkpoint da qua (3 lan paw_earn checkpoint: 21 + 48 + 31 = 100 = paw_banked)
+Actual: checkpoints_passed = 2
+
+[12:36:58.508] #2439 [Analytics] pawtrail_song_start (7/25 params): season_id=paw_trail_1, season_index=1, current_milestone=1, level_id=2206, song_start_id=265ba9de47f542689655d167d8019dca, level_paw_total=100
+[12:37:36.517] #2506 [Analytics] pawtrail_paw_earn (7/25 params): season_id=paw_trail_1, season_index=1, amount=21, current_amount=0, method=checkpoint, source=level_2206_265ba9de47f542689655d167d8019dca
+[12:37:52.846] #2586 [Analytics] pawtrail_paw_earn (7/25 params): season_id=paw_trail_1, season_index=1, amount=48, current_amount=21, method=checkpoint, source=level_2206_265ba9de47f542689655d167d8019dca
+[12:38:03.457] #2609 [Analytics] pawtrail_paw_earn (7/25 params): season_id=paw_trail_1, season_index=1, amount=31, current_amount=69, method=checkpoint, source=level_2206_265ba9de47f542689655d167d8019dca
+[12:38:03.458] #2610 [Analytics] pawtrail_paw_earn (7/25 params): season_id=paw_trail_1, season_index=1, amount=50, current_amount=100, method=first_clear_bonus, source=level_2206_265ba9de47f542689655d167d8019dca
+[12:38:10.652] #2636 [Analytics] pawtrail_song_result (9/25 params): season_id=paw_trail_1, season_index=1, current_milestone=1, level_id=2206, song_start_id=265ba9de47f542689655d167d8019dca, paw_banked=100, paw_lost=0, checkpoints_passed=2

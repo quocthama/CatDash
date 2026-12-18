@@ -1,0 +1,11 @@
+﻿Cat Dash 2.0.74 - samsung SM-A525F - Paw Trail tracking test 2026-12-09
+Source: GMTool3 gm_logs (Unity log, tag [Analytics] / AmaGDK)
+Case #2.2 - pawtrail_song_result ban cho run mo khoa tinh nang (level 2124) du khong co pawtrail_song_start (season chua active luc song_start)
+Expected: khong ban pawtrail_song_result khi run bat dau truoc khi season active (hoac phai co pawtrail_song_start tuong ung)
+Actual: pawtrail_unlock + season_start luc song end (11:54:51), sau do pawtrail_song_result voi paw_banked=0, checkpoints_passed=0, khong co pawtrail_song_start voi song_start_id f777d38abb714715850d0e20acdcd4b1
+
+(captured via GMTool3 gm_logs at 11:56, before the in-memory log rotated)
+[11:54:51.147] #1839 [Analytics] pawtrail_unlock (2/25 params): season_id=paw_trail_1, season_index=1
+[11:54:51.148] #1840 [Analytics] pawtrail_season_start (4/25 params): season_id=paw_trail_1, season_index=1, loop_enable=True
+[11:54:58.351] #1866 [Analytics] pawtrail_song_result (9/25 params): season_id=paw_trail_1, season_index=1, current_milestone=1, level_id=2124, song_start_id=f777d38abb714715850d0e20acdcd4b1, paw_banked=0, paw_lost=0, checkpoints_passed=0
+Counters before run: song_start=1, song_end=1 (Paw Trail Locked, Song ends 1/2). No pawtrail_song_start was logged for song_start_id f777d38abb714715850d0e20acdcd4b1.

@@ -1,0 +1,62 @@
+{
+  "version": "2.0.76",
+  "build": "202612162",
+  "device": "iPhone14,5",
+  "date": "16/12/2026",
+  "headline": "Cả 70 level trên World Map đều chơi được tới đích",
+  "lead": "Hai level cần test tay thêm: Fire và The Ghost. Một hiện tượng hiển thị cần Art/Dev xác nhận: nền tím lộ ra khi qua cổng gương.",
+  "summary": "Kết quả trùng với lượt chạy trước (build 202612161, iPhone12,1): cùng 68 level thắng ngay, cùng 2 level fail ở đúng vị trí cũ. Không có level nào bị stuck, và log không ghi nhận exception trong lúc chơi.",
+  "levelNotes": {
+    "2145": "AutoPlay Plan fail 4/4 lần ở cùng vị trí; AutoPlay Predict thắng 1/2 lần.",
+    "2147": "AutoPlay Plan fail 4/4 lần ở cùng vị trí; AutoPlay Predict thắng 2/2 lần.",
+    "2264": "Lộ nền tím khi qua cổng gương (D-01).",
+    "2265": "Lộ nền tím khi qua cổng gương (D-01).",
+    "2176": "Đặt 5 lồng mèo, game chỉ hiển thị 4 (D-02).",
+    "2178": "Đặt 5 lồng mèo, game chỉ hiển thị 4 (D-02).",
+    "2185": "Đặt 5 lồng mèo, game chỉ hiển thị 3 (D-02).",
+    "2150": "Log báo lỗi 9-slice (D-03)."
+  },
+  "emptySlotNote": "levelId rỗng trong config nên không có level để chạy.",
+  "fails": [
+    {
+      "title": "Fire (2145), Cat Fantasy: fail tại 9%, chạm hangCactus",
+      "text": "AutoPlay Plan chết 4/4 lần ở cùng vị trí. Khi chuyển sang AutoPlay Predict từ 6%, thắng 1/2 lần (lần còn lại chết ở 7%, chạm smallCactus). Level qua được, nhưng nên test tay đoạn 5–10% để biết người chơi có bị khó bất thường không.",
+      "images": [{ "file": "C023_a1_01_p004.jpg", "caption": "Fire 5%: đoạn ngay trước chỗ AutoPlay chết" }]
+    },
+    {
+      "title": "The Ghost (2147), Cat Fantasy: fail tại 91%, chạm bigCactus",
+      "text": "AutoPlay Plan chết 4/4 lần ở cùng vị trí, sau khi đổi từ Spider về Dash. Khi chuyển sang AutoPlay Predict từ 85%, thắng 2/2 lần. Đây nhiều khả năng là giới hạn của AutoPlay Plan; nên test tay đoạn 85–95% để chắc chắn.",
+      "images": [{ "file": "C025_a1_04_p089.jpg", "caption": "The Ghost 89%: hố gai ngay trước chỗ AutoPlay chết" }]
+    }
+  ],
+  "findings": [
+    {
+      "title": "D-01. LUNA BALA (2264) và Lost pt. II (2265): lộ nền tím khi qua cổng gương",
+      "text": "Khi mèo qua cổng gương xanh, camera xoay để lật ngược hình. Trong lúc xoay, khung level hẹp lại và lộ màu nền mặc định của camera (tím trơn #DD82FC) ở hai bên, che tới 57% màn hình trong ảnh rõ nhất, rồi hết khi xoay xong. Khi theo dõi trạng thái camera ở LUNA BALA, hiện tượng xuất hiện ở cả 3 cổng (39%, 53%, 75%). Lost pt. II gặp ở 5/6 lượt; lượt còn lại có thể do ảnh chụp cách quãng nên bị sót. Cần Art/Dev xác nhận đây là chủ ý hay cần phủ background trong lúc xoay. Báo cáo lượt trước ghi đây là mất background 1/2 lần ở LUNA BALA; nội dung này thay thế kết luận đó.",
+      "images": [
+        { "file": "F013_05.jpg", "caption": "LUNA BALA 75%: nền tím ở hai bên khi camera đang xoay" },
+        { "file": "F013_03.jpg", "caption": "LUNA BALA 53%: cùng hiện tượng ở cổng thứ hai" },
+        { "file": "L012_03_p055_Dash.jpg", "caption": "Lost pt. II 56%: dải tím bên trái" }
+      ]
+    },
+    {
+      "title": "D-02. Số lồng mèo đặt trong level nhiều hơn số mèo được hiển thị",
+      "text": "Log cảnh báo ở 3 level: 2 Phut Hon (2176) và Duck Face (2178) đặt 5 lồng nhưng chỉ có 4 chỗ, MATAFAKA (2185) đặt 5 lồng nhưng chỉ có 3 chỗ. HUD hiển thị đúng theo số chỗ (x/4 và x/3). Cần Level Design xác nhận số mèo mong muốn.",
+      "images": []
+    },
+    {
+      "title": "D-03. Deck The Halls (2150): lỗi 9-slice vì kích thước quá lớn",
+      "text": "Log báo 'Cannot generate 9 slice' (cần 192.256 vertices), lặp lại 4 lần trong một lượt. Không thấy lỗi tương ứng trên ảnh đã chụp.",
+      "images": []
+    },
+    {
+      "title": "D-04. Log cảnh báo thiếu skin và prefab ở hầu hết level",
+      "text": "Có 27 skin mèo báo 'Could not find skin' và dùng Cat_Girl thay thế, nhiều nhất là Cat_Templar_Knight (520 dòng, 69 level). Ngoài ra có lỗi DeactivateTarget ở prefab coin và vật cản. Chưa thấy ảnh hưởng trên hình, nhưng lượng log lớn dễ che mất lỗi thật.",
+      "images": []
+    }
+  ],
+  "extraLimits": [
+    "Một số lượt chạy lại bị popup gợi ý bài hát che màn hình, do tool mở level khi popup ở Home đang hiện. Các lượt này chỉ dùng để tính thắng/thua; riêng D-01 có dùng thêm phần nền nhìn thấy quanh popup.",
+    "Không kiểm tra lại 2 ô trống trên bản đồ trong lượt này."
+  ]
+}

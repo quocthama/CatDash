@@ -1,0 +1,26 @@
+idx 23 attempt 1 | 10:06:47.282 [AutoPlayBatch] 24/70 Fire (2145) x1 fail 9% hangCactus | maxPct 6.5 | forms Dash
+idx 23 attempt 2 | 10:06:58.132 [AutoPlayBatch] 24/70 Fire (2145) x1 fail 9% hangCactus | maxPct 7.30000019073486 | forms Dash
+idx 25 attempt 1 |   | maxPct 0 | forms 
+idx 25 attempt 2 |   | maxPct 0 | forms 
+idx 25 attempt 3 |   | maxPct 0 | forms 
+idx 25 attempt 1 | 10:16:38.585 [AutoPlayBatch] 26/70 The Ghost (2147) x1 fail 91% bigCactus | maxPct 90 | forms Dash>Ball>Flying>Dash>Spider>Rocket>Spider>Ball>Spider>Dash
+idx 25 attempt 2 | 10:17:27.581 [AutoPlayBatch] 26/70 The Ghost (2147) x1 fail 91% bigCactus | maxPct 89.9000015258789 | forms Dash>Ball>Flying>Dash>Spider>Rocket>Spider>Ball>Spider>Dash
+idx 25 attempt 3 | 10:18:16.810 [AutoPlayBatch] 26/70 The Ghost (2147) x1 fail 91% bigCactus | maxPct 89.4000015258789 | forms Ball>Flying>Dash>Spider>Rocket>Spider>Ball>Spider>Dash
+switch 87.7 idx 25 attempt 1 | 10:19:37.310 [AutoPlayBatch] 26/70 The Ghost (2147) x1 win | maxPct 99.4000015258789 | forms Dash>Ball>Flying>Dash>Spider>Rocket>Spider>Ball>Spider>Dash
+switch 87.7 idx 25 attempt 2 | 10:19:52.462 [AutoPlayBatch] 26/70 The Ghost (2147) x1 fail 4% bigCactus | maxPct 3.90000009536743 | forms Dash>Ball
+switch 0 idx 23 attempt 1 | 10:20:46.407 [AutoPlayBatch] 24/70 Fire (2145) x1 win | maxPct 98.8000030517578 | forms Dash>Rocket>UFO>Spider>Dash
+switch 0 idx 23 attempt 2 | 10:21:06.971 [AutoPlayBatch] 24/70 Fire (2145) x1 fail 21% platform | maxPct 19.2000007629395 | forms Dash
+switch -1 idx 0 attempt 1 | 10:22:15.016 [AutoPlayBatch] 1/70 Believer (2306) x1 win | maxPct 99.0999984741211 | forms Dash
+switch -1 idx 1 attempt 1 | 10:23:19.424 [AutoPlayBatch] 2/70 Attention (2124) x1 win | maxPct 99 | forms Dash
+switch -1 idx 2 attempt 1 | 10:24:16.707 [AutoPlayBatch] 3/70 No Batidao (2206) x1 win | maxPct 99.6999969482422 | forms Dash
+switch -1 idx 3 attempt 1 | 10:25:24.877 [AutoPlayBatch] 4/70 My Heart (2186) x1 win | maxPct 98.6999969482422 | forms Dash
+switch -1 idx 4 attempt 1 | 10:26:09.334 [AutoPlayBatch] 5/70 Dance Monkey (2172) x1 win | maxPct 99 | forms Dash>UFO>Dash
+switch -1 idx 5 attempt 1 | 10:27:01.081 [AutoPlayBatch] 6/70 Baby Cat (2130) x1 win | maxPct 98.6999969482422 | forms Dash>UFO>Dash
+switch -1 idx 6 attempt 1 | 10:27:48.861 [AutoPlayBatch] 7/70 Ray Tracer (2132) x1 win | maxPct 99.8000030517578 | forms Dash>UFO>Dash>UFO>Dash
+switch -1 idx 7 attempt 1 | 10:28:30.076 [AutoPlayBatch] 8/70 Unity (2134) x1 win | maxPct 97.0999984741211 | forms Dash>UFO>Dash
+switch -1 idx 8 attempt 1 | 10:29:18.442 [AutoPlayBatch] 9/70 Believer (2261) x1 win | maxPct 98.8000030517578 | forms Dash>UFO>Ball>Dash
+switch -1 idx 13 attempt 1 | 10:30:31.770 [AutoPlayBatch] 14/70 LUNA BALA (2264) x1 win | maxPct 98.5999984741211 | forms Dash>Flying>Dash
+switch -1 idx 64 attempt 1 | 10:31:52.053 [AutoPlayBatch] 65/70 Deck The Halls (2150) x1 win | maxPct 99.1999969482422 | forms Dash>Jetpack>Dash
+switch -1 idx 69 attempt 1 | 10:33:27.626 [AutoPlayBatch] 70/70 Northern Lights (2155) x1 win | maxPct 99.6999969482422 | forms Dash>Flying>Ball>Jetpack>Spider>Dash
+switch -1 idx 69 attempt 2 | 10:34:13.060 [AutoPlayBatch] 70/70 Northern Lights (2155) x1 win | maxPct 99.3000030517578 | forms Dash>Flying>Ball>Jetpack>Spider>Dash
+switch -1 idx 69 attempt 3 | 10:34:58.473 [AutoPlayBatch] 70/70 Northern Lights (2155) x1 win | maxPct 98.6999969482422 | forms Dash>Flying>Ball>Jetpack>Spider>Dash

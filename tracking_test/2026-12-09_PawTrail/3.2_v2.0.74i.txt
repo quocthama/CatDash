@@ -1,0 +1,35 @@
+﻿Cat Dash 2.0.74 - samsung SM-A525F - Paw Trail tracking test 2026-12-09
+Source: GMTool3 gm_logs (Unity log, tag [Analytics] / AmaGDK)
+Case #3.2 - Param so thuc gui dang dau phay (locale thiet bi)
+Event: song_end, param song_all_playtime
+Expected: 64.95464
+Actual: 64,95464 (payload AmaGDK khong phai JSON hop le)
+Chua doi chieu duoc tren Firebase DebugView (thiet bi ngung gui debug event)
+
+[12:38:03.470] #2614 AmaGDK [Analytics] Event <song_end> (in session: 2, total: 3)
+{
+"world_id":"1",
+"level_difficulty":"Hard",
+"level_id":"2206",
+"level_variant":"score_4",
+"song_name":"NO BATIDÃO",
+"song_play_type":"world",
+"connection":"online",
+"current_streak":0,
+"character_equip":"Cat_Brown",
+"song_attempt_count":1,
+"song_playtime":34,
+"song_all_playtime":64,95464,
+"coin_earn":0,
+"star_earn":2,
+"song_start_id":"265ba9de47f542689655d167d8019dca",
+"booster_earn":"",
+"booster_earn_quantity":"",
+"booster_use":[slowmo],
+"booster_use_quantity":[1],
+"collectable_skin":[Cat_Persian;Cat_Puss_In_Boots;Cat_Robot_Eve;Cat_HLW_DemonBridge;Cat_Huntrix_Rumi],
+"required_shards":[2;5;5;5;5],
+"collected_shards":[2;2;2;2;1],
+"ama_device_id":"13dd8f6e834af091c9231b823c9d5782",
+"accumulated_count":3
+}

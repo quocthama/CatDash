@@ -1,0 +1,29 @@
+{
+  "version": "2.0.76",
+  "build": "202612161",
+  "device": "iPhone12,1",
+  "date": "16/12/2026",
+  "headline": "Cả 70 level trên World Map đều chơi được tới đích",
+  "lead": "Hai level cần test tay thêm: Fire và The Ghost.",
+  "summary": "Không có level nào bị stuck, và log không ghi nhận exception trong lúc chơi.",
+  "levelNotes": {
+    "2145": "Fail 3/3 lần ở cùng vị trí; AutoPlay Predict complete được.",
+    "2264": "Mảng tím trơn ở 53%, gặp 1/2 lần (D-01)."
+  },
+  "emptySlotNote": "levelId rỗng trong config nên không có level để chạy. Node bị ẩn trên map, người chơi không thấy.",
+  "fails": [
+    {
+      "title": "Fire (2145), Cat Fantasy: fail tại 9%, hangCactus",
+      "text": "AutoPlay Plan chết 3/3 lần ở cùng vị trí, ngay sau khi tutorial Slowmo bật lên. Nên test tay lần đầu vào level này.",
+      "images": [{ "file": "R023_a1_1_p007.jpg", "caption": "Fire 8%: tutorial bật ngay trước chỗ chết" }]
+    }
+  ],
+  "findings": [
+    {
+      "title": "D-01. LUNA BALA (2264): mảng tím trơn ở 53%",
+      "text": "Khoảng 1/4 màn hình bên phải không có background. Gặp 1/2 lần chạy.",
+      "images": []
+    }
+  ],
+  "extraLimits": ["Batch bị dừng một lần do app khởi động lại, sau đó chạy tiếp từ level kế."]
+}
